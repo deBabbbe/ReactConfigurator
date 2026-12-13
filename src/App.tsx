@@ -1,22 +1,27 @@
-import React, { useEffect, useState } from "react";
+import { useState } from "react";
 import "./App.scss";
 import Configurator from "./Components/Configurator";
 import { FileConfigEntry } from "./DataTypes/ConfigEntries";
+import loadedConfigsData from "./loadedConfigs.json";
+
+const cloneDefaultConfigs = (): FileConfigEntry[] =>
+  structuredClone(loadedConfigsData) as FileConfigEntry[];
 
 export default function App() {
-  const [isInitialized, setIsInitialized] = useState(false);
-  const [reloadSettings, setReloadSettings] = useState("");
-  const [loadedConfigs, setLoadedConfigs] = useState([] as FileConfigEntry[]);
+  const [reloadToken, setReloadToken] = useState(0);
+  const [loadedConfigs, setLoadedConfigs] = useState<FileConfigEntry[]>(cloneDefaultConfigs);
 
-  useEffect(() => {
-    setIsInitialized(false);
-    const configs = JSON.parse(JSON.stringify(require("./loadedConfigs.json"))) as FileConfigEntry[];
-    setLoadedConfigs(configs);
-    if (configs) setIsInitialized(true);
-  }, [reloadSettings]);
+  const handleReload = () => {
+    setLoadedConfigs(cloneDefaultConfigs());
+    setReloadToken((token) => token + 1);
+  };
 
-  if (isInitialized) {
-    return <Configurator setLoadedConfigs={setLoadedConfigs} loadedConfigs={loadedConfigs} setReloadSettings={setReloadSettings}></Configurator>;
-  }
-  return <></>;
+  return (
+    <Configurator
+      key={reloadToken}
+      setLoadedConfigs={setLoadedConfigs}
+      loadedConfigs={loadedConfigs}
+      onReload={handleReload}
+    />
+  );
 }

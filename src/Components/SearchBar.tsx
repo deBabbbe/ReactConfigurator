@@ -1,4 +1,4 @@
-import React from "react";
+import type { ChangeEvent, KeyboardEvent } from "react";
 
 interface SearchBarProps {
   filterConfigs: (filter: string) => void;
@@ -7,13 +7,11 @@ interface SearchBarProps {
 }
 
 export default function SearchBar(props: SearchBarProps) {
-  const changeFilter = (event: React.ChangeEvent<HTMLInputElement>) => {
-    event.persist();
+  const changeFilter = (event: ChangeEvent<HTMLInputElement>) => {
     props.filterConfigs(event.target.value);
   };
 
-  const handleKeyDown = (event: React.KeyboardEvent) => {
-    event.persist();
+  const handleKeyDown = (event: KeyboardEvent) => {
     if (event.key === "Enter" && props.filterText !== "") {
       props.addEntry();
     }
@@ -21,7 +19,12 @@ export default function SearchBar(props: SearchBarProps) {
 
   return (
     <div id="searchBar">
-      <input value={props.filterText} onChange={changeFilter} onKeyDown={handleKeyDown}></input>
+      <input
+        aria-label="Filter configs"
+        value={props.filterText}
+        onChange={changeFilter}
+        onKeyDown={handleKeyDown}
+      />
     </div>
   );
 }

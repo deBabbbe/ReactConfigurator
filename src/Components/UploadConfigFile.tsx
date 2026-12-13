@@ -1,6 +1,6 @@
 import { faFolderOpen } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import * as React from "react";
+import { useRef } from "react";
 import { FileConfigEntry } from "../DataTypes/ConfigEntries";
 
 export interface UploadConfigFileProps {
@@ -9,10 +9,10 @@ export interface UploadConfigFileProps {
 }
 
 export default function UploadConfigFile(props: UploadConfigFileProps) {
-  const inputFile = React.useRef(null) as any;
+  const inputFile = useRef<HTMLInputElement>(null);
 
-  const openpDialog = () => {
-    inputFile?.current?.click();
+  const openDialog = () => {
+    inputFile.current?.click();
   };
 
   return (
@@ -25,19 +25,18 @@ export default function UploadConfigFile(props: UploadConfigFileProps) {
         accept=".json"
         multiple={false}
         onChange={(e) => {
-          e.target!.files![0].text().then((content) =>
-            props.setLoadedConfigs(JSON.parse(content))
-          );
+          const file = e.target.files?.[0];
+          if (!file) {
+            return;
+          }
+          void file.text().then((content) => {
+            props.setLoadedConfigs(JSON.parse(content) as FileConfigEntry[]);
+          });
           e.target.value = "";
         }}
       />
       <span id="uploadButton" hidden={props.loggedOut}>
-        <FontAwesomeIcon
-          icon={faFolderOpen}
-          onClick={openpDialog}
-          size="lg"
-          title="Öffnen"
-        />
+        <FontAwesomeIcon icon={faFolderOpen} onClick={openDialog} size="lg" />
       </span>
     </>
   );
