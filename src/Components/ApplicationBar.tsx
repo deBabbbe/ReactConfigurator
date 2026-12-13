@@ -1,5 +1,4 @@
-import React from "react";
-import * as LogoSvg from "../icons/Logo.svg";
+import LogoSvg from "../icons/Logo.svg?react";
 import packageJson from "../../package.json";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faExclamationTriangle, faInfoCircle, faPowerOff, faQuestionCircle, faUser } from "@fortawesome/free-solid-svg-icons";
@@ -12,25 +11,27 @@ interface ApplicationBarProps {
 
 export function ApplicationBar(props: ApplicationBarProps) {
   const userName = props.loggedOut ? "-" : "Ritter, Claudia";
+  const showVersion = useWindowWidth() > 430;
+
   return (
     <div className="ApplicationBar">
-      <LogoSvg.ReactComponent width="60px" height="20px"></LogoSvg.ReactComponent>
+      <LogoSvg width="60px" height="20px" />
       <span id="userIcon">
         <FontAwesomeIcon icon={faUser} size="lg" />
       </span>
       <p id="userName">{userName}</p>
-      <span id="applicationBarDefaultIcon">
-        <FontAwesomeIcon icon={faQuestionCircle} size="lg" title="Hilfe" />
+      <span className="applicationBarDefaultIcon" title="Hilfe">
+        <FontAwesomeIcon icon={faQuestionCircle} size="lg" />
       </span>
-      <span id="applicationBarDefaultIcon">
-        <FontAwesomeIcon icon={faExclamationTriangle} size="lg" title="Warnungen" />
+      <span className="applicationBarDefaultIcon" title="Warnungen">
+        <FontAwesomeIcon icon={faExclamationTriangle} size="lg" />
       </span>
-      <span id="applicationBarDefaultIcon">
-        <FontAwesomeIcon icon={faInfoCircle} size="lg" title="Informationen" />
+      <span className="applicationBarDefaultIcon" title="Informationen">
+        <FontAwesomeIcon icon={faInfoCircle} size="lg" />
       </span>
-      {useWindowWidth() > 430 ? <span id="applicationBarVersion">{packageJson.version}</span> : <></>}
-      <span id="applicationBarDefaultIcon" onClick={props.logout}>
-        <FontAwesomeIcon icon={faPowerOff} size="lg" title="Ausloggen" />
+      {showVersion ? <span id="applicationBarVersion">{packageJson.version}</span> : null}
+      <span className="applicationBarDefaultIcon" title="Ausloggen" onClick={props.logout}>
+        <FontAwesomeIcon icon={faPowerOff} size="lg" />
       </span>
     </div>
   );

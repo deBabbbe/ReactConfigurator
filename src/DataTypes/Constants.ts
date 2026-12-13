@@ -1,9 +1,9 @@
-export class Constants {
-  public static readonly CONFIG_TYPES = {
-    STRING: "string",
-    BOOL: "bool",
-    DATETIME: "DateTime",
-  };
+export const CONFIG_TYPES = {
+  STRING: "string",
+  BOOL: "bool",
+  DATETIME: "DateTime",
+} as const;
 
-  public static PLEASE_FILL_VALUE = "[PLEASE FILL VALUE]";
-}
+export type ConfigType = (typeof CONFIG_TYPES)[keyof typeof CONFIG_TYPES];
+
+export const PLEASE_FILL_VALUE = "[PLEASE FILL VALUE]";

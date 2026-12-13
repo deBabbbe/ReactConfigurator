@@ -1,7 +1,7 @@
 import { v4 as uuid } from "uuid";
-import React, { Dispatch, SetStateAction, useEffect, useState } from "react";
+import { useState } from "react";
 import { ConfigEntry, FileConfigEntry } from "../DataTypes/ConfigEntries";
-import { Constants } from "../DataTypes/Constants";
+import { CONFIG_TYPES, PLEASE_FILL_VALUE } from "../DataTypes/Constants";
 import { ApplicationBar } from "./ApplicationBar";
 import { ActionBar } from "./ActionBar";
 import { ConfigBar } from "./ConfigBar";
@@ -10,55 +10,71 @@ import ConfigFileSelector from "./ConfigFileSelector";
 import SearchBar from "./SearchBar";
 import Entries from "./Entries";
 import FileSaver from "file-saver";
-import produce from "immer";
+import { produce } from "immer";
+import { stringContains } from "../stringContains";
 
 interface ConfiguratorProps {
   loadedConfigs: FileConfigEntry[];
   setLoadedConfigs: (entries: FileConfigEntry[]) => void;
-  setReloadSettings: Dispatch<SetStateAction<string>>;
+  onReload: () => void;
 }
 
-const getDataOfCurrentConfigMapped = (configs: ConfigEntry[]): typeof configs =>
-  configs.map((entry) => Object.assign(entry, { key: uuid() }));
+const withKeys = (configs: ConfigEntry[]): ConfigEntry[] =>
+  configs.map((entry) => ({ ...entry, key: entry.key || uuid() }));
 
 export default function Configurator(props: ConfiguratorProps) {
+  const initialFile = props.loadedConfigs[0];
   const [typeHidden, setTypeHidden] = useState(false);
-  const [configFileName, setConfigFileName] = useState("");
-  const [dataOfCurrentConfig, setDataOfCurrentConfig] = useState([] as ConfigEntry[]);
+  const [configFileName, setConfigFileName] = useState(() => initialFile?.fileName ?? "");
+  const [dataOfCurrentConfig, setDataOfCurrentConfig] = useState<ConfigEntry[]>(() =>
+    initialFile ? withKeys(initialFile.configs) : [],
+  );
   const [loggedOut, setLoggedOut] = useState(false);
-  const [filteredData, setFilteredData] = useState([] as ConfigEntry[]);
   const [filterText, setFilterText] = useState("");
 
-  useEffect(() => {
-    const initialConfigs = props.loadedConfigs[0];
-    const dataOfCurrentConfgMapped = getDataOfCurrentConfigMapped(initialConfigs.configs);
-    setTypeHidden(false);
-    setConfigFileName(initialConfigs.fileName);
-    setDataOfCurrentConfig(dataOfCurrentConfgMapped);
-    setFilteredData(dataOfCurrentConfgMapped);
-    setFilterText("");
-  }, [props.loadedConfigs]);
+  const applyFilter = (data: ConfigEntry[], filterValue: string) =>
+    filterValue ? data.filter((entry) => stringContains(entry.config, filterValue)) : data;
 
-  const contains = (value: string): ((entry: ConfigEntry) => boolean) => {
-    return (entry: ConfigEntry) => entry.config.contains(value);
+  const filteredData = applyFilter(dataOfCurrentConfig, filterText);
+
+  const syncLoadedConfigs = (fileName: string, configs: ConfigEntry[]) => {
+    props.setLoadedConfigs(
+      produce(props.loadedConfigs, (draft) => {
+        const index = draft.findIndex((entry) => entry.fileName === fileName);
+        if (index >= 0) {
+          draft[index].configs = configs;
+        }
+      }),
+    );
+  };
+
+  const updateCurrentConfig = (nextData: ConfigEntry[]) => {
+    setDataOfCurrentConfig(nextData);
+    syncLoadedConfigs(configFileName, nextData);
+  };
+
+  const handleUploadedConfigs = (uploadedConfigs: FileConfigEntry[]) => {
+    const normalized = uploadedConfigs.map((file) => ({
+      ...file,
+      configs: withKeys(file.configs),
+    }));
+    const firstFile = normalized[0];
+    props.setLoadedConfigs(normalized);
+    setTypeHidden(false);
+    setConfigFileName(firstFile?.fileName ?? "");
+    setDataOfCurrentConfig(firstFile?.configs ?? []);
+    setFilterText("");
   };
 
   const filterConfigs = (filterValue: string) => {
-    const containsFilterValue = contains(filterValue);
-    setFilteredData(dataOfCurrentConfig.filter(containsFilterValue));
     setFilterText(filterValue);
   };
-
-  const getIndexOfCurrentConfigFile = (props: ConfiguratorProps, configFileName: string) => {
-    const configToChange = props.loadedConfigs.filter((c) => c.fileName === configFileName)[0] || null;
-    return props.loadedConfigs.indexOf(configToChange);
-  }
 
   const addEntry = () => {
     const newData = produce(dataOfCurrentConfig, (draft) => {
       draft.push({
         config: filterText,
-        type: Constants.CONFIG_TYPES.STRING,
+        type: CONFIG_TYPES.STRING,
         key: uuid(),
         value: "",
       });
@@ -66,23 +82,19 @@ export default function Configurator(props: ConfiguratorProps) {
 
     setDataOfCurrentConfig(newData);
     setFilterText("");
-    setFilteredData(newData);
-    const index = getIndexOfCurrentConfigFile(props, configFileName);
-    props.loadedConfigs[index].configs = newData;
-  };
-
-  const isNotEqualKey = (keyName: string): ((compKey: ConfigEntry) => boolean) => {
-    return (compKey) => keyName !== compKey.key;
+    syncLoadedConfigs(configFileName, newData);
   };
 
   const removeEntry = (key: string) => {
-    const isNotKey = isNotEqualKey(key);
-    const data = produce(dataOfCurrentConfig, (draft) => draft.filter(isNotKey));
+    const data = dataOfCurrentConfig.filter((entry) => entry.key !== key);
+    updateCurrentConfig(data);
+  };
 
-    setDataOfCurrentConfig(data);
-    setFilteredData(data);
-    const index = getIndexOfCurrentConfigFile(props, configFileName);
-    props.loadedConfigs[index].configs = data;
+  const updateEntry = (key: string, patch: Partial<Pick<ConfigEntry, "type" | "value" | "config">>) => {
+    const nextData = dataOfCurrentConfig.map((entry) =>
+      entry.key === key ? { ...entry, ...patch } : entry,
+    );
+    updateCurrentConfig(nextData);
   };
 
   const save = () => {
@@ -98,18 +110,15 @@ export default function Configurator(props: ConfiguratorProps) {
 
   const setConfigFileChanged = (value: string): void => {
     setConfigFileName(value);
-    const nameIsValue = (config: FileConfigEntry) => config.fileName === value;
-    const configs = props.loadedConfigs.find(nameIsValue)!.configs;
-    configs.forEach((entry) => Object.assign(entry, { key: uuid() }));
-
+    const selectedFile = props.loadedConfigs.find((config) => config.fileName === value);
+    const configs = selectedFile ? withKeys(selectedFile.configs) : [];
     setDataOfCurrentConfig(configs);
     setFilterText("");
-    setFilteredData(configs);
   };
 
-  const isNotPleaseFillValue = isNotEqualKey(Constants.PLEASE_FILL_VALUE);
-
-  const filesWithPleaseFillValue = props.loadedConfigs.filter((c) => !c.configs.every(isNotPleaseFillValue)).map((e) => e.fileName);
+  const filesWithPleaseFillValue = props.loadedConfigs
+    .filter((file) => file.configs.some((entry) => entry.value === PLEASE_FILL_VALUE))
+    .map((file) => file.fileName);
 
   return (
     <div className="App">
@@ -120,26 +129,26 @@ export default function Configurator(props: ConfiguratorProps) {
         save={save}
         typeHidden={typeHidden}
         setTypeHidden={setTypeHidden}
-        setLoadedConfigs={props.setLoadedConfigs}
-        setReloadSettings={props.setReloadSettings}
+        setLoadedConfigs={handleUploadedConfigs}
+        onReload={props.onReload}
       />
       <ConfigBar configFiles={props.loadedConfigs.map((c) => c.fileName)} configFileChanged={setConfigFileChanged} />
-      {loggedOut && <LogoutPage></LogoutPage>}
+      {loggedOut && <LogoutPage />}
       <header className="App-header" hidden={loggedOut}>
         <ConfigFileSelector
           configFiles={props.loadedConfigs.map((c) => c.fileName)}
           configFileName={configFileName}
           configFileChanged={setConfigFileChanged}
           filesWithPleaseFillValue={filesWithPleaseFillValue}
-        ></ConfigFileSelector>
+        />
         <SearchBar filterConfigs={filterConfigs} filterText={filterText} addEntry={addEntry} />
         <table>
           <Entries
             filteredData={filteredData}
-            setDataOfCurrentConfig={setDataOfCurrentConfig}
+            updateEntry={updateEntry}
             removeEntry={removeEntry}
             typeHidden={typeHidden}
-          ></Entries>
+          />
         </table>
       </header>
     </div>
