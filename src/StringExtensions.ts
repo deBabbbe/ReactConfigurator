@@ -1,5 +1,7 @@
-export interface String {
-  contains(subString: string, ignoreCase: boolean): boolean;
+declare global {
+  interface String {
+    contains(subString: string, ignoreCase?: boolean): boolean;
+  }
 }
 
 // eslint-disable-next-line no-extend-native
@@ -10,3 +12,5 @@ String.prototype.contains = function (subString: string, ignoreCase: boolean = t
     return this.includes(subString);
   }
 };
+
+export {};

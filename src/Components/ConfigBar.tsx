@@ -1,10 +1,10 @@
 import React from "react";
-import { ReactComponent as WebConfigIcon } from "../icons/Web.svg";
-import { ReactComponent as WhatsAppIcon } from "../icons/WhatsApp.svg";
-import { ReactComponent as EmailIcon } from "../icons/Email.svg";
-import { ReactComponent as SmoopeIcon } from "../icons/Smoope.svg";
-import { ReactComponent as SkypeIcon } from "../icons/Skype.svg";
-import { ReactComponent as SmartMessengerIcon } from "../icons/SmartMessenger.svg";
+import WebConfigIcon from "../icons/Web.svg?react";
+import WhatsAppIcon from "../icons/WhatsApp.svg?react";
+import EmailIcon from "../icons/Email.svg?react";
+import SmoopeIcon from "../icons/Smoope.svg?react";
+import SkypeIcon from "../icons/Skype.svg?react";
+import SmartMessengerIcon from "../icons/SmartMessenger.svg?react";
 import { v4 as uuid } from "uuid";
 
 const getIcon = (name: string): any => {

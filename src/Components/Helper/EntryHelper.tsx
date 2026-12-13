@@ -12,8 +12,8 @@ function getDate() {
 }
 
 interface EntryContentResult {
-  valueTag: JSX.Element;
-  icon: JSX.Element;
+  valueTag: React.ReactElement;
+  icon: React.ReactElement;
 }
 
 interface ConfigTypeSelectorProps {

@@ -10,7 +10,7 @@ import ConfigFileSelector from "./ConfigFileSelector";
 import SearchBar from "./SearchBar";
 import Entries from "./Entries";
 import FileSaver from "file-saver";
-import produce from "immer";
+import { produce } from "immer";
 
 interface ConfiguratorProps {
   loadedConfigs: FileConfigEntry[];

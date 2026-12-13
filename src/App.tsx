@@ -2,6 +2,8 @@ import React, { useEffect, useState } from "react";
 import "./App.scss";
 import Configurator from "./Components/Configurator";
 import { FileConfigEntry } from "./DataTypes/ConfigEntries";
+import "./StringExtensions";
+import loadedConfigsData from "./loadedConfigs.json";
 
 export default function App() {
   const [isInitialized, setIsInitialized] = useState(false);
@@ -10,7 +12,7 @@ export default function App() {
 
   useEffect(() => {
     setIsInitialized(false);
-    const configs = JSON.parse(JSON.stringify(require("./loadedConfigs.json"))) as FileConfigEntry[];
+    const configs = JSON.parse(JSON.stringify(loadedConfigsData)) as FileConfigEntry[];
     setLoadedConfigs(configs);
     if (configs) setIsInitialized(true);
   }, [reloadSettings]);
