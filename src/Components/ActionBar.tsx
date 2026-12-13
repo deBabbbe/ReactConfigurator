@@ -1,10 +1,7 @@
-import * as React from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faRedoAlt, faSave, faPlusSquare, faEyeSlash } from "@fortawesome/free-solid-svg-icons";
 import UploadConfigFile from "./UploadConfigFile";
 import { FileConfigEntry } from "../DataTypes/ConfigEntries";
-import { v4 as uuid } from "uuid";
-import { Dispatch, SetStateAction } from "react";
 
 interface ActionBarProps {
   save: () => void;
@@ -13,7 +10,7 @@ interface ActionBarProps {
   setTypeHidden: (value: boolean) => void;
   typeHidden: boolean;
   setLoadedConfigs: (content: FileConfigEntry[]) => void;
-  setReloadSettings: Dispatch<SetStateAction<string>>;
+  onReload: () => void;
 }
 
 export function ActionBar(props: ActionBarProps) {
@@ -21,18 +18,18 @@ export function ActionBar(props: ActionBarProps) {
   return (
     <div className="ActionBar">
       Configurator
-      <span id="refreshButton" onClick={() => props.setReloadSettings(uuid().toString())} hidden={props.loggedOut}>
-        <FontAwesomeIcon icon={faRedoAlt} size="lg" title="Neu laden" />
+      <span id="refreshButton" title="Neu laden" onClick={props.onReload} hidden={props.loggedOut}>
+        <FontAwesomeIcon icon={faRedoAlt} size="lg" />
       </span>
-      <span id="saveButton" onClick={props.save} hidden={props.loggedOut}>
-        <FontAwesomeIcon icon={faSave} size="lg" title="Speichern" />
+      <span id="saveButton" title="Speichern" onClick={props.save} hidden={props.loggedOut}>
+        <FontAwesomeIcon icon={faSave} size="lg" />
       </span>
       <UploadConfigFile setLoadedConfigs={props.setLoadedConfigs} loggedOut={props.loggedOut} />
-      <span id="addButton" onClick={props.addEntry} hidden={props.loggedOut}>
-        <FontAwesomeIcon icon={faPlusSquare} size="lg" title="Hinzufügen" />
+      <span id="addButton" title="Hinzufügen" onClick={props.addEntry} hidden={props.loggedOut}>
+        <FontAwesomeIcon icon={faPlusSquare} size="lg" />
       </span>
-      <span id="hideButton" onClick={toggleHidden} hidden={props.loggedOut}>
-        <FontAwesomeIcon icon={faEyeSlash} size="lg" title="Typ ausblenden" className={props.typeHidden ? "hidden" : ""} />
+      <span id="hideButton" title="Typ ausblenden" onClick={toggleHidden} hidden={props.loggedOut}>
+        <FontAwesomeIcon icon={faEyeSlash} size="lg" className={props.typeHidden ? "hidden" : ""} />
       </span>
     </div>
   );

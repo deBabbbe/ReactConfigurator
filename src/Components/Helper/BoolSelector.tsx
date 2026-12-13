@@ -1,5 +1,3 @@
-import React from "react";
-
 interface BoolSelectorProps {
   value: string;
   setValue: (value: string) => void;

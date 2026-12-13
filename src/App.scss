@@ -75,14 +75,14 @@ select {
   font-size: 16px;
 }
 
-#applicationBarDefaultIcon {
+.applicationBarDefaultIcon {
   margin: 5px 15px 0 0;
   float: right;
   color: white;
   font-size: 16px;
 }
 
-#removeButton {
+.removeButton {
   color: grey;
 }
 
@@ -103,12 +103,12 @@ tr.fill_value {
   border: 2pt solid red;
 }
 
-#remove-button-table,
-#table-type {
+.remove-button-table,
+.table-type {
   width: 20px;
 }
 
-#table-type-selector {
+.table-type-selector {
   width: 80px;
 }
 

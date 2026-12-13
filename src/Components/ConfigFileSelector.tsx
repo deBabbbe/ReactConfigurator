@@ -1,7 +1,11 @@
 import { faExclamationTriangle } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import React from "react";
-import Select, { components } from "react-select";
+import Select, { components, type OptionProps } from "react-select";
+
+interface ConfigFileOption {
+  value: string;
+  label: string;
+}
 
 interface ConfigFileSelectorProps {
   configFiles: string[];
@@ -11,27 +15,22 @@ interface ConfigFileSelectorProps {
 }
 
 export default function ConfigFileSelector(props: ConfigFileSelectorProps) {
-  const { Option } = components;
-  const IconOption = (iconProps: any) => (
-    <Option {...iconProps}>
-      {!!props.filesWithPleaseFillValue.find((f) => f === iconProps.data.label) ? (
+  const IconOption = (optionProps: OptionProps<ConfigFileOption, false>) => (
+    <components.Option {...optionProps}>
+      {props.filesWithPleaseFillValue.includes(optionProps.data.label) ? (
         <FontAwesomeIcon id="configFileEntry" icon={faExclamationTriangle} size="lg" />
-      ) : (
-        <></>
-      )}
-      {iconProps.data.label}
-    </Option>
+      ) : null}
+      {optionProps.data.label}
+    </components.Option>
   );
 
-  const options = props.configFiles.map((file) => {
-    return { value: file, label: file };
-  });
+  const options = props.configFiles.map((file) => ({ value: file, label: file }));
 
   return (
-    <Select
+    <Select<ConfigFileOption, false>
       id="configFile"
-      value={options.find((o) => o.value === props.configFileName)}
-      onChange={(ch) => props.configFileChanged(ch?.value ? ch.value : "")}
+      value={options.find((option) => option.value === props.configFileName) ?? null}
+      onChange={(change) => props.configFileChanged(change?.value ?? "")}
       options={options}
       components={{ Option: IconOption }}
     />
